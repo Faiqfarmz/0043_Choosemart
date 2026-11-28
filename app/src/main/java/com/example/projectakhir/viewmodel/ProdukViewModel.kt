@@ -15,7 +15,8 @@ class ProdukViewModel : ViewModel() {
         ApiConfig.getApiService()
     )
 
-    private val _daftarProduk = MutableStateFlow<List<Produk>>(emptyList())
+    private val _daftarProduk =
+        MutableStateFlow<List<Produk>>(emptyList())
     val daftarProduk: StateFlow<List<Produk>> = _daftarProduk
 
     private val _isLoading = MutableStateFlow(false)
@@ -32,7 +33,7 @@ class ProdukViewModel : ViewModel() {
             try {
                 _daftarProduk.value = repository.getProduk()
             } catch (e: Exception) {
-                _error.value = e.message
+                _error.value = e.message ?: "Terjadi kesalahan"
             } finally {
                 _isLoading.value = false
             }
