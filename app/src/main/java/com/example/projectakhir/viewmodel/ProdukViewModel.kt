@@ -1,3 +1,4 @@
+
 package com.example.projectakhir.viewmodel
 
 import androidx.lifecycle.ViewModel
@@ -8,6 +9,7 @@ import com.example.projectakhir.data.repository.ProdukRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import android.util.Log
 
 class ProdukViewModel : ViewModel() {
 
@@ -30,10 +32,18 @@ class ProdukViewModel : ViewModel() {
             _isLoading.value = true
             _error.value = null
 
+            Log.d("CHOOSEMART_API", "Mulai mengambil data produk")
+
             try {
-                _daftarProduk.value = repository.getProduk()
+                val hasil = repository.getProduk()
+
+                _daftarProduk.value = hasil
+
+                Log.d("CHOOSEMART_API", "Berhasil mengambil ${hasil.size} produk")
             } catch (e: Exception) {
                 _error.value = e.message ?: "Terjadi kesalahan"
+
+                Log.e("CHOOSEMART_API", "Gagal mengambil data produk", e)
             } finally {
                 _isLoading.value = false
             }
