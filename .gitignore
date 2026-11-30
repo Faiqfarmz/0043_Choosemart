@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Backend memiliki repository Git terpisah
+/backend/
