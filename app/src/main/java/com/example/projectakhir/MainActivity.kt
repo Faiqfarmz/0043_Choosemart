@@ -18,7 +18,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.projectakhir.data.session.AdminSession
 import com.example.projectakhir.ui.screens.DashboardAdminScreen
+import com.example.projectakhir.ui.screens.KelolaProdukScreen
 import com.example.projectakhir.ui.screens.LoginAdminScreen
 import com.example.projectakhir.ui.theme.ProjectAkhirTheme
 
@@ -61,38 +63,19 @@ class MainActivity : ComponentActivity() {
                                     halamanAktif = "kategori"
                                 },
                                 onLogout = {
+                                    AdminSession.clear()
                                     halamanAktif = "login"
                                 }
                             )
                         }
 
                         "produk" -> {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(innerPadding)
-                                    .padding(20.dp)
-                            ) {
-                                Text(
-                                    text = "Kelola Produk",
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    fontWeight = FontWeight.Bold
-                                )
-
-                                Spacer(modifier = Modifier.height(16.dp))
-
-                                Text("Halaman pengelolaan produk akan dibuat pada tahap berikutnya.")
-
-                                Spacer(modifier = Modifier.height(16.dp))
-
-                                Button(
-                                    onClick = {
-                                        halamanAktif = "dashboard"
-                                    }
-                                ) {
-                                    Text("Kembali ke Dashboard")
+                            KelolaProdukScreen(
+                                modifier = Modifier.padding(innerPadding),
+                                onKembali = {
+                                    halamanAktif = "dashboard"
                                 }
-                            }
+                            )
                         }
 
                         "kategori" -> {
@@ -108,11 +91,17 @@ class MainActivity : ComponentActivity() {
                                     fontWeight = FontWeight.Bold
                                 )
 
-                                Spacer(modifier = Modifier.height(16.dp))
+                                Spacer(
+                                    modifier = Modifier.height(16.dp)
+                                )
 
-                                Text("Halaman pengelolaan kategori akan dibuat pada tahap berikutnya.")
+                                Text(
+                                    text = "Halaman pengelolaan kategori akan dibuat pada tahap berikutnya."
+                                )
 
-                                Spacer(modifier = Modifier.height(16.dp))
+                                Spacer(
+                                    modifier = Modifier.height(16.dp)
+                                )
 
                                 Button(
                                     onClick = {

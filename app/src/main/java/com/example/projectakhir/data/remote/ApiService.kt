@@ -10,14 +10,17 @@ import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Body
 import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.DELETE
+import retrofit2.http.Header
 
 interface ApiService {
 
-    // Mengambil seluruh produk
+    // Menampilkan seluruh produk
     @GET("api/produk")
     suspend fun getProduk(): Response<ApiResponse<List<Produk>>>
 
-    // Mengambil produk berdasarkan ID
+    // Menampilkan detail produk berdasarkan ID
     @GET("api/produk/{id}")
     suspend fun getProdukById(
         @Path("id") id: Int
@@ -28,4 +31,26 @@ interface ApiService {
     suspend fun loginAdmin(
         @Body request: AdminLoginRequest
     ): Response<ApiResponse<AdminLoginData>>
+
+    // Menambahkan produk
+    @POST("api/produk")
+    suspend fun tambahProduk(
+        @Header("Authorization") authorization: String,
+        @Body request: ProdukRequest
+    ): Response<ApiResponse<Produk>>
+
+    // Mengedit produk
+    @PUT("api/produk/{id}")
+    suspend fun updateProduk(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: Int,
+        @Body request: ProdukRequest
+    ): Response<ApiResponse<Produk>>
+
+    // Menghapus produk
+    @DELETE("api/produk/{id}")
+    suspend fun hapusProduk(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: Int
+    ): Response<ApiResponse<Any>>
 }

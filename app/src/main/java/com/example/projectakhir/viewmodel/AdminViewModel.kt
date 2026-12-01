@@ -1,3 +1,4 @@
+
 package com.example.projectakhir.viewmodel
 
 import androidx.lifecycle.ViewModel
@@ -5,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.projectakhir.data.model.AdminLoginData
 import com.example.projectakhir.data.remote.ApiConfig
 import com.example.projectakhir.data.repository.AdminRepository
+import com.example.projectakhir.data.session.AdminSession
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -40,11 +42,14 @@ class AdminViewModel : ViewModel() {
                 )
 
                 _admin.value = result
+
+                // Simpan token Admin setelah login berhasil
+                AdminSession.token = result.token
+
                 _isLoginSuccess.value = true
 
             } catch (e: Exception) {
-                _error.value = e.message
-                    ?: "Login Admin gagal"
+                _error.value = e.message ?: "Login Admin gagal"
             } finally {
                 _isLoading.value = false
             }
