@@ -2,7 +2,9 @@
 package com.example.projectakhir.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,22 +12,39 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.projectakhir.data.model.Produk
+import com.example.projectakhir.data.model.ProdukRequest
 import com.example.projectakhir.viewmodel.ProdukViewModel
 import java.text.NumberFormat
 import java.util.Locale
+
+private val daftarKategori = listOf(
+    1 to "Makanan",
+    2 to "Minuman",
+    3 to "Kerajinan"
+)
 
 @Composable
 fun KelolaProdukScreen(
@@ -35,15 +54,29 @@ fun KelolaProdukScreen(
 ) {
     val daftarProduk by viewModel.daftarProduk.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
+    val isOperationLoading by viewModel.isOperationLoading.collectAsState()
     val error by viewModel.error.collectAsState()
+    val successMessage by viewModel.successMessage.collectAsState()
+
+    var tampilForm by remember { mutableStateOf(false) }
+    var produkDiedit by remember { mutableStateOf<Produk?>(null) }
+    var produkDihapus by remember { mutableStateOf<Produk?>(null) }
+
+    val formatRupiah = remember {
+        NumberFormat.getCurrencyInstance(Locale("id", "ID"))
+    }
 
     LaunchedEffect(Unit) {
         viewModel.getProduk()
     }
 
-    val formatRupiah = NumberFormat.getCurrencyInstance(
-        Locale("id", "ID")
-    )
+    LaunchedEffect(successMessage) {
+        if (successMessage != null) {
+            tampilForm = false
+            produkDiedit = null
+            produkDihapus = null
+        }
+    }
 
     Column(
         modifier = modifier
@@ -62,67 +95,357 @@ fun KelolaProdukScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Button(
-            onClick = onKembali
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Kembali ke Dashboard")
+            Button(
+                onClick = {
+                    viewModel.clearMessage()
+                    produkDiedit = null
+                    tampilForm = true
+                },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Tambah Produk")
+            }
+
+            OutlinedButton(
+                onClick = onKembali,
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Kembali")
+            }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-        when {
-            isLoading -> {
-                CircularProgressIndicator()
-            }
+        if (successMessage != null) {
+            Text(
+                text = successMessage!!,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+        }
 
-            error != null -> {
-                Text(
-                    text = "Gagal mengambil produk: $error",
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
+        if (error != null) {
+            Text(
+                text = error!!,
+                color = MaterialTheme.colorScheme.error
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+        }
 
-            daftarProduk.isEmpty() -> {
-                Text("Belum ada produk.")
-            }
+        if (isLoading) {
+            CircularProgressIndicator()
+        } else if (daftarProduk.isEmpty()) {
+            Text("Belum ada produk.")
+        } else {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(
+                    items = daftarProduk,
+                    key = { it.id }
+                ) { produk ->
 
-            else -> {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(daftarProduk) { produk ->
-                        Card(
-                            modifier = Modifier.fillMaxWidth()
+                    Card(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp)
                         ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp)
+                            Text(
+                                text = produk.nama,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            Text("Kategori: ${produk.kategori}")
+                            Text("Stok: ${produk.stok}")
+
+                            Text(
+                                text = formatRupiah.format(produk.harga),
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Text(produk.deskripsi)
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text(
-                                    text = produk.nama,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
+                                OutlinedButton(
+                                    onClick = {
+                                        viewModel.clearMessage()
+                                        produkDiedit = produk
+                                        tampilForm = true
+                                    },
+                                    enabled = !isOperationLoading
+                                ) {
+                                    Text("Edit")
+                                }
 
-                                Spacer(modifier = Modifier.height(6.dp))
-
-                                Text(
-                                    text = produk.kategori
-                                )
-
-                                Text(
-                                    text = formatRupiah.format(produk.harga),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.Bold
-                                )
-
-                                Text(
-                                    text = produk.deskripsi
-                                )
+                                OutlinedButton(
+                                    onClick = {
+                                        viewModel.clearMessage()
+                                        produkDihapus = produk
+                                    },
+                                    enabled = !isOperationLoading
+                                ) {
+                                    Text("Hapus")
+                                }
                             }
                         }
                     }
                 }
             }
         }
+
+        if (isOperationLoading) {
+            Spacer(modifier = Modifier.height(8.dp))
+            CircularProgressIndicator()
+        }
     }
+
+    if (tampilForm) {
+        ProdukFormDialog(
+            produk = produkDiedit,
+            isLoading = isOperationLoading,
+            onDismiss = {
+                tampilForm = false
+                produkDiedit = null
+            },
+            onSimpan = { request ->
+                if (produkDiedit == null) {
+                    viewModel.tambahProduk(request)
+                } else {
+                    viewModel.updateProduk(
+                        id = produkDiedit!!.id,
+                        request = request
+                    )
+                }
+            }
+        )
+    }
+
+    produkDihapus?.let { produk ->
+        AlertDialog(
+            onDismissRequest = {
+                produkDihapus = null
+            },
+            title = {
+                Text("Hapus Produk")
+            },
+            text = {
+                Text("Apakah kamu yakin ingin menghapus ${produk.nama}?")
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !isOperationLoading,
+                    onClick = {
+                        viewModel.hapusProduk(produk.id)
+                    }
+                ) {
+                    Text("Ya, Hapus")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        produkDihapus = null
+                    }
+                ) {
+                    Text("Batal")
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun ProdukFormDialog(
+    produk: Produk?,
+    isLoading: Boolean,
+    onDismiss: () -> Unit,
+    onSimpan: (ProdukRequest) -> Unit
+) {
+    var nama by remember(produk?.id) {
+        mutableStateOf(produk?.nama ?: "")
+    }
+
+    var deskripsi by remember(produk?.id) {
+        mutableStateOf(produk?.deskripsi ?: "")
+    }
+
+    var harga by remember(produk?.id) {
+        mutableStateOf(produk?.harga?.toString() ?: "")
+    }
+
+    var stok by remember(produk?.id) {
+        mutableStateOf(produk?.stok?.toString() ?: "")
+    }
+
+    val kategoriAwal = produk?.kategoriId
+        ?: daftarKategori.firstOrNull {
+            it.second.equals(produk?.kategori, ignoreCase = true)
+        }?.first
+        ?: 1
+
+    var kategoriId by remember(produk?.id) {
+        mutableStateOf(kategoriAwal)
+    }
+
+    var kategoriMenuTerbuka by remember {
+        mutableStateOf(false)
+    }
+
+    var pesanValidasi by remember {
+        mutableStateOf<String?>(null)
+    }
+
+    val namaKategori = daftarKategori.firstOrNull {
+        it.first == kategoriId
+    }?.second ?: "Makanan"
+
+    AlertDialog(
+        onDismissRequest = {
+            if (!isLoading) onDismiss()
+        },
+        title = {
+            Text(
+                if (produk == null) "Tambah Produk" else "Edit Produk"
+            )
+        },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedTextField(
+                    value = nama,
+                    onValueChange = { nama = it },
+                    label = { Text("Nama Produk") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
+                OutlinedTextField(
+                    value = deskripsi,
+                    onValueChange = { deskripsi = it },
+                    label = { Text("Deskripsi") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = harga,
+                    onValueChange = { harga = it },
+                    label = { Text("Harga") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
+                OutlinedTextField(
+                    value = stok,
+                    onValueChange = { stok = it },
+                    label = { Text("Stok") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
+                Box {
+                    OutlinedButton(
+                        onClick = {
+                            kategoriMenuTerbuka = true
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Kategori: $namaKategori")
+                    }
+
+                    DropdownMenu(
+                        expanded = kategoriMenuTerbuka,
+                        onDismissRequest = {
+                            kategoriMenuTerbuka = false
+                        }
+                    ) {
+                        daftarKategori.forEach { kategori ->
+                            DropdownMenuItem(
+                                text = {
+                                    Text(kategori.second)
+                                },
+                                onClick = {
+                                    kategoriId = kategori.first
+                                    kategoriMenuTerbuka = false
+                                }
+                            )
+                        }
+                    }
+                }
+
+                if (pesanValidasi != null) {
+                    Text(
+                        text = pesanValidasi!!,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+
+                if (isLoading) {
+                    CircularProgressIndicator()
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !isLoading,
+                onClick = {
+                    val hargaAngka = harga.toDoubleOrNull()
+                    val stokAngka = stok.toIntOrNull()
+
+                    when {
+                        nama.isBlank() ->
+                            pesanValidasi = "Nama produk wajib diisi"
+
+                        deskripsi.isBlank() ->
+                            pesanValidasi = "Deskripsi wajib diisi"
+
+                        hargaAngka == null || hargaAngka <= 0 ->
+                            pesanValidasi = "Harga harus berupa angka lebih dari 0"
+
+                        stokAngka == null || stokAngka < 0 ->
+                            pesanValidasi = "Stok harus berupa angka 0 atau lebih"
+
+                        else -> {
+                            pesanValidasi = null
+
+                            onSimpan(
+                                ProdukRequest(
+                                    namaProduk = nama.trim(),
+                                    deskripsi = deskripsi.trim(),
+                                    harga = hargaAngka,
+                                    stok = stokAngka,
+                                    kategoriId = kategoriId,
+                                    gambar = produk?.gambar
+                                )
+                            )
+                        }
+                    }
+                }
+            ) {
+                Text("Simpan")
+            }
+        },
+        dismissButton = {
+            TextButton(
+                enabled = !isLoading,
+                onClick = onDismiss
+            ) {
+                Text("Batal")
+            }
+        }
+    )
 }
