@@ -85,4 +85,21 @@ class ProdukRepository(
             )
         }
     }
+
+    // Menghapus produk
+    suspend fun hapusProduk(id: Int) {
+        val token = AdminSession.token
+            ?: throw Exception("Token Admin tidak ditemukan. Silakan login kembali.")
+
+        val response = apiService.hapusProduk(
+            authorization = "Bearer $token",
+            id = id
+        )
+
+        if (!response.isSuccessful) {
+            throw Exception(
+                "Gagal menghapus produk: ${response.code()} ${response.message()}"
+            )
+        }
+    }
 }
