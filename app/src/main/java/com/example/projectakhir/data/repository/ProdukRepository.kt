@@ -3,12 +3,15 @@ package com.example.projectakhir.data.repository
 
 import com.example.projectakhir.data.model.ApiResponse
 import com.example.projectakhir.data.model.Produk
+import com.example.projectakhir.data.model.ProdukRequest
 import com.example.projectakhir.data.remote.ApiService
+import com.example.projectakhir.data.session.AdminSession
 
 class ProdukRepository(
     private val apiService: ApiService
 ) {
 
+    // Menampilkan seluruh produk
     suspend fun getProduk(): List<Produk> {
         val response = apiService.getProduk()
 
@@ -22,6 +25,7 @@ class ProdukRepository(
         }
     }
 
+    // Menampilkan detail produk
     suspend fun getProdukById(id: Int): Produk {
         val response = apiService.getProdukById(id)
 
@@ -32,6 +36,27 @@ class ProdukRepository(
         } else {
             throw Exception(
                 "Gagal mengambil detail produk: ${response.code()} ${response.message()}"
+            )
+        }
+    }
+
+    // Menambahkan produk
+    suspend fun tambahProduk(request: ProdukRequest): Produk {
+        val token = AdminSession.token
+            ?: throw Exception("Token Admin tidak ditemukan. Silakan login kembali.")
+
+        val response = apiService.tambahProduk(
+            authorization = "Bearer $token",
+            request = request
+        )
+
+        if (response.isSuccessful) {
+            val result: ApiResponse<Produk>? = response.body()
+            return result?.data
+                ?: throw Exception("Produk berhasil ditambahkan, tetapi data tidak ditemukan")
+        } else {
+            throw Exception(
+                "Gagal menambahkan produk: ${response.code()} ${response.message()}"
             )
         }
     }
