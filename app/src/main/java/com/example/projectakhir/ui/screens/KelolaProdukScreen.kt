@@ -1,6 +1,7 @@
 
 package com.example.projectakhir.ui.screens
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -105,7 +106,8 @@ fun KelolaProdukScreen(
                     produkDiedit = null
                     tampilForm = true
                 },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                enabled = !isOperationLoading
             ) {
                 Text("Tambah Produk")
             }
@@ -125,7 +127,6 @@ fun KelolaProdukScreen(
                 text = successMessage!!,
                 color = MaterialTheme.colorScheme.primary
             )
-            Spacer(modifier = Modifier.height(8.dp))
         }
 
         if (error != null) {
@@ -133,8 +134,9 @@ fun KelolaProdukScreen(
                 text = error!!,
                 color = MaterialTheme.colorScheme.error
             )
-            Spacer(modifier = Modifier.height(8.dp))
         }
+
+        Spacer(modifier = Modifier.height(8.dp))
 
         if (isLoading) {
             CircularProgressIndicator()
@@ -217,11 +219,20 @@ fun KelolaProdukScreen(
         ProdukFormDialog(
             produk = produkDiedit,
             isLoading = isOperationLoading,
+            error = error,
             onDismiss = {
-                tampilForm = false
-                produkDiedit = null
+                if (!isOperationLoading) {
+                    tampilForm = false
+                    produkDiedit = null
+                    viewModel.clearMessage()
+                }
             },
             onSimpan = { request ->
+                Log.d(
+                    "CHOOSEMART_FORM",
+                    "Mengirim produk: ${request.namaProduk}"
+                )
+
                 if (produkDiedit == null) {
                     viewModel.tambahProduk(request)
                 } else {
@@ -237,7 +248,9 @@ fun KelolaProdukScreen(
     produkDihapus?.let { produk ->
         AlertDialog(
             onDismissRequest = {
-                produkDihapus = null
+                if (!isOperationLoading) {
+                    produkDihapus = null
+                }
             },
             title = {
                 Text("Hapus Produk")
@@ -257,6 +270,7 @@ fun KelolaProdukScreen(
             },
             dismissButton = {
                 TextButton(
+                    enabled = !isOperationLoading,
                     onClick = {
                         produkDihapus = null
                     }
@@ -272,6 +286,7 @@ fun KelolaProdukScreen(
 private fun ProdukFormDialog(
     produk: Produk?,
     isLoading: Boolean,
+    error: String?,
     onDismiss: () -> Unit,
     onSimpan: (ProdukRequest) -> Unit
 ) {
@@ -294,8 +309,7 @@ private fun ProdukFormDialog(
     val kategoriAwal = produk?.kategoriId
         ?: daftarKategori.firstOrNull {
             it.second.equals(produk?.kategori, ignoreCase = true)
-        }?.first
-        ?: 1
+        }?.first ?: 1
 
     var kategoriId by remember(produk?.id) {
         mutableStateOf(kategoriAwal)
@@ -319,7 +333,8 @@ private fun ProdukFormDialog(
         },
         title = {
             Text(
-                if (produk == null) "Tambah Produk" else "Edit Produk"
+                if (produk == null) "Tambah Produk"
+                else "Edit Produk"
             )
         },
         text = {
@@ -328,33 +343,49 @@ private fun ProdukFormDialog(
             ) {
                 OutlinedTextField(
                     value = nama,
-                    onValueChange = { nama = it },
+                    onValueChange = {
+                        nama = it
+                        pesanValidasi = null
+                    },
                     label = { Text("Nama Produk") },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    singleLine = true,
+                    enabled = !isLoading
                 )
 
                 OutlinedTextField(
                     value = deskripsi,
-                    onValueChange = { deskripsi = it },
+                    onValueChange = {
+                        deskripsi = it
+                        pesanValidasi = null
+                    },
                     label = { Text("Deskripsi") },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !isLoading
                 )
 
                 OutlinedTextField(
                     value = harga,
-                    onValueChange = { harga = it },
+                    onValueChange = {
+                        harga = it
+                        pesanValidasi = null
+                    },
                     label = { Text("Harga") },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    singleLine = true,
+                    enabled = !isLoading
                 )
 
                 OutlinedTextField(
                     value = stok,
-                    onValueChange = { stok = it },
+                    onValueChange = {
+                        stok = it
+                        pesanValidasi = null
+                    },
                     label = { Text("Stok") },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    singleLine = true,
+                    enabled = !isLoading
                 )
 
                 Box {
@@ -362,7 +393,8 @@ private fun ProdukFormDialog(
                         onClick = {
                             kategoriMenuTerbuka = true
                         },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !isLoading
                     ) {
                         Text("Kategori: $namaKategori")
                     }
@@ -394,6 +426,13 @@ private fun ProdukFormDialog(
                     )
                 }
 
+                if (error != null) {
+                    Text(
+                        text = error,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+
                 if (isLoading) {
                     CircularProgressIndicator()
                 }
@@ -403,21 +442,27 @@ private fun ProdukFormDialog(
             TextButton(
                 enabled = !isLoading,
                 onClick = {
-                    val hargaAngka = harga.toDoubleOrNull()
-                    val stokAngka = stok.toIntOrNull()
+                    val hargaAngka = harga.trim().toDoubleOrNull()
+                    val stokAngka = stok.trim().toIntOrNull()
 
                     when {
-                        nama.isBlank() ->
+                        nama.isBlank() -> {
                             pesanValidasi = "Nama produk wajib diisi"
+                        }
 
-                        deskripsi.isBlank() ->
+                        deskripsi.isBlank() -> {
                             pesanValidasi = "Deskripsi wajib diisi"
+                        }
 
-                        hargaAngka == null || hargaAngka <= 0 ->
-                            pesanValidasi = "Harga harus berupa angka lebih dari 0"
+                        hargaAngka == null || hargaAngka <= 0 -> {
+                            pesanValidasi =
+                                "Harga harus berupa angka lebih dari 0"
+                        }
 
-                        stokAngka == null || stokAngka < 0 ->
-                            pesanValidasi = "Stok harus berupa angka 0 atau lebih"
+                        stokAngka == null || stokAngka < 0 -> {
+                            pesanValidasi =
+                                "Stok harus berupa angka 0 atau lebih"
+                        }
 
                         else -> {
                             pesanValidasi = null
@@ -436,7 +481,7 @@ private fun ProdukFormDialog(
                     }
                 }
             ) {
-                Text("Simpan")
+                Text(if (isLoading) "Menyimpan..." else "Simpan")
             }
         },
         dismissButton = {
