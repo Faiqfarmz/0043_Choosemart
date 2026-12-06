@@ -53,10 +53,35 @@ class ProdukRepository(
         if (response.isSuccessful) {
             val result: ApiResponse<Produk>? = response.body()
             return result?.data
-                ?: throw Exception("Produk berhasil ditambahkan, tetapi data tidak ditemukan")
+                ?: throw Exception("Data produk tidak ditemukan")
         } else {
             throw Exception(
                 "Gagal menambahkan produk: ${response.code()} ${response.message()}"
+            )
+        }
+    }
+
+    // Mengedit produk
+    suspend fun updateProduk(
+        id: Int,
+        request: ProdukRequest
+    ): Produk {
+        val token = AdminSession.token
+            ?: throw Exception("Token Admin tidak ditemukan. Silakan login kembali.")
+
+        val response = apiService.updateProduk(
+            authorization = "Bearer $token",
+            id = id,
+            request = request
+        )
+
+        if (response.isSuccessful) {
+            val result: ApiResponse<Produk>? = response.body()
+            return result?.data
+                ?: throw Exception("Data produk hasil edit tidak ditemukan")
+        } else {
+            throw Exception(
+                "Gagal mengedit produk: ${response.code()} ${response.message()}"
             )
         }
     }

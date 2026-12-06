@@ -3,6 +3,7 @@ package com.example.projectakhir.data.remote
 
 import com.example.projectakhir.data.model.ApiResponse
 import com.example.projectakhir.data.model.Produk
+import com.example.projectakhir.data.model.ProdukRequest
 import com.example.projectakhir.data.model.AdminLoginRequest
 import com.example.projectakhir.data.model.AdminLoginData
 import retrofit2.Response
