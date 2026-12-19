@@ -1,4 +1,3 @@
-
 package com.example.projectakhir.viewmodel
 
 import android.util.Log
@@ -21,6 +20,10 @@ class ProdukViewModel : ViewModel() {
     private val _daftarProduk =
         MutableStateFlow<List<Produk>>(emptyList())
     val daftarProduk: StateFlow<List<Produk>> = _daftarProduk
+
+    private val _detailProduk =
+        MutableStateFlow<Produk?>(null)
+    val detailProduk: StateFlow<Produk?> = _detailProduk
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading
@@ -50,6 +53,23 @@ class ProdukViewModel : ViewModel() {
         }
     }
 
+    fun getProdukById(id: Int) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _error.value = null
+            _detailProduk.value = null
+
+            try {
+                _detailProduk.value = repository.getProdukById(id)
+            } catch (e: Exception) {
+                _error.value = e.message ?: "Gagal mengambil detail produk"
+                Log.e("CHOOSEMART_API", "GET detail produk gagal", e)
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
     fun tambahProduk(request: ProdukRequest) {
         viewModelScope.launch {
             _isOperationLoading.value = true
@@ -57,15 +77,9 @@ class ProdukViewModel : ViewModel() {
             _successMessage.value = null
 
             try {
-                Log.d("CHOOSEMART_API", "Mulai menambahkan produk")
-
                 repository.tambahProduk(request)
-
                 _daftarProduk.value = repository.getProduk()
                 _successMessage.value = "Produk berhasil ditambahkan"
-
-                Log.d("CHOOSEMART_API", "Produk berhasil ditambahkan")
-
             } catch (e: Exception) {
                 _error.value = e.message ?: "Gagal menambahkan produk"
                 Log.e("CHOOSEMART_API", "POST produk gagal", e)
@@ -85,7 +99,6 @@ class ProdukViewModel : ViewModel() {
                 repository.updateProduk(id, request)
                 _daftarProduk.value = repository.getProduk()
                 _successMessage.value = "Produk berhasil diperbarui"
-
             } catch (e: Exception) {
                 _error.value = e.message ?: "Gagal mengedit produk"
                 Log.e("CHOOSEMART_API", "PUT produk gagal", e)
@@ -105,7 +118,6 @@ class ProdukViewModel : ViewModel() {
                 repository.hapusProduk(id)
                 _daftarProduk.value = repository.getProduk()
                 _successMessage.value = "Produk berhasil dihapus"
-
             } catch (e: Exception) {
                 _error.value = e.message ?: "Gagal menghapus produk"
                 Log.e("CHOOSEMART_API", "DELETE produk gagal", e)
@@ -118,5 +130,10 @@ class ProdukViewModel : ViewModel() {
     fun clearMessage() {
         _error.value = null
         _successMessage.value = null
+    }
+
+    fun clearDetailProduk() {
+        _detailProduk.value = null
+        _error.value = null
     }
 }
