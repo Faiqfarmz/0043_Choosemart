@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.projectakhir.data.model.Produk
 import com.example.projectakhir.data.session.AdminSession
+import com.example.projectakhir.ui.screen.CheckoutScreen
 import com.example.projectakhir.ui.screens.DashboardAdminScreen
 import com.example.projectakhir.ui.screens.DetailProdukScreen
 import com.example.projectakhir.ui.screens.KatalogScreen
@@ -142,10 +143,9 @@ class MainActivity : ComponentActivity() {
                         }
 
                         "checkout" -> {
-                            PlaceholderScreen(
-                                judul = "Checkout",
-                                pesan = "Halaman checkout sedang disiapkan.",
-                                onKembali = {
+                            CheckoutScreen(
+                                keranjangViewModel = keranjangViewModel,
+                                onBack = {
                                     halamanAktif = "keranjang"
                                 }
                             )
