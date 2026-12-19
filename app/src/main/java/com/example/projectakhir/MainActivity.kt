@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,27 +16,39 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.projectakhir.data.model.Produk
 import com.example.projectakhir.data.session.AdminSession
 import com.example.projectakhir.ui.screens.DashboardAdminScreen
+import com.example.projectakhir.ui.screens.DetailProdukScreen
+import com.example.projectakhir.ui.screens.KatalogScreen
 import com.example.projectakhir.ui.screens.KelolaProdukScreen
+import com.example.projectakhir.ui.screens.KeranjangScreen
 import com.example.projectakhir.ui.screens.LoginAdminScreen
 import com.example.projectakhir.ui.theme.ProjectAkhirTheme
+import com.example.projectakhir.viewmodel.KeranjangViewModel
 
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         enableEdgeToEdge()
 
         setContent {
             ProjectAkhirTheme {
 
+                val keranjangViewModel: KeranjangViewModel = viewModel()
+
                 var halamanAktif by remember {
-                    mutableStateOf("login")
+                    mutableStateOf("beranda")
+                }
+
+                var produkDipilih by remember {
+                    mutableStateOf<Produk?>(null)
                 }
 
                 Scaffold(
@@ -43,6 +56,100 @@ class MainActivity : ComponentActivity() {
                 ) { innerPadding ->
 
                     when (halamanAktif) {
+
+                        "beranda" -> {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(innerPadding)
+                                    .padding(24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Text(
+                                    text = "CHOOSEMART",
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+
+                                Text("Choose Local, Support Local.")
+
+                                Spacer(modifier = Modifier.height(32.dp))
+
+                                Button(
+                                    onClick = {
+                                        halamanAktif = "katalog"
+                                    }
+                                ) {
+                                    Text("Mulai Belanja")
+                                }
+
+                                Spacer(modifier = Modifier.height(12.dp))
+
+                                Button(
+                                    onClick = {
+                                        halamanAktif = "login"
+                                    }
+                                ) {
+                                    Text("Login Admin")
+                                }
+                            }
+                        }
+
+                        "katalog" -> {
+                            KatalogScreen(
+                                modifier = Modifier.padding(innerPadding),
+                                onProdukClick = { produk ->
+                                    produkDipilih = produk
+                                    halamanAktif = "detail"
+                                },
+                                onKeranjangClick = {
+                                    halamanAktif = "keranjang"
+                                }
+                            )
+                        }
+
+                        "detail" -> {
+                            produkDipilih?.let { produk ->
+                                DetailProdukScreen(
+                                    produk = produk,
+                                    onKembali = {
+                                        halamanAktif = "katalog"
+                                    },
+                                    onTambahKeranjang = { item ->
+                                        val berhasil =
+                                            keranjangViewModel.tambahProduk(item)
+
+                                        if (berhasil) {
+                                            halamanAktif = "keranjang"
+                                        }
+                                    }
+                                )
+                            }
+                        }
+
+                        "keranjang" -> {
+                            KeranjangScreen(
+                                modifier = Modifier.padding(innerPadding),
+                                keranjangViewModel = keranjangViewModel,
+                                onKembali = {
+                                    halamanAktif = "katalog"
+                                },
+                                onCheckout = {
+                                    halamanAktif = "checkout"
+                                }
+                            )
+                        }
+
+                        "checkout" -> {
+                            PlaceholderScreen(
+                                judul = "Checkout",
+                                pesan = "Halaman checkout sedang disiapkan.",
+                                onKembali = {
+                                    halamanAktif = "keranjang"
+                                }
+                            )
+                        }
 
                         "login" -> {
                             LoginAdminScreen(
@@ -64,7 +171,7 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onLogout = {
                                     AdminSession.clear()
-                                    halamanAktif = "login"
+                                    halamanAktif = "beranda"
                                 }
                             )
                         }
@@ -79,42 +186,48 @@ class MainActivity : ComponentActivity() {
                         }
 
                         "kategori" -> {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(innerPadding)
-                                    .padding(20.dp)
-                            ) {
-                                Text(
-                                    text = "Kelola Kategori",
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    fontWeight = FontWeight.Bold
-                                )
-
-                                Spacer(
-                                    modifier = Modifier.height(16.dp)
-                                )
-
-                                Text(
-                                    text = "Halaman pengelolaan kategori akan dibuat pada tahap berikutnya."
-                                )
-
-                                Spacer(
-                                    modifier = Modifier.height(16.dp)
-                                )
-
-                                Button(
-                                    onClick = {
-                                        halamanAktif = "dashboard"
-                                    }
-                                ) {
-                                    Text("Kembali ke Dashboard")
+                            PlaceholderScreen(
+                                judul = "Kelola Kategori",
+                                pesan = "Halaman pengelolaan kategori.",
+                                onKembali = {
+                                    halamanAktif = "dashboard"
                                 }
-                            }
+                            )
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun PlaceholderScreen(
+    judul: String,
+    pesan: String,
+    onKembali: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = judul,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(pesan)
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Button(onClick = onKembali) {
+            Text("Kembali")
         }
     }
 }
