@@ -6,6 +6,9 @@ import com.example.projectakhir.data.model.Produk
 import com.example.projectakhir.data.model.ProdukRequest
 import com.example.projectakhir.data.model.AdminLoginRequest
 import com.example.projectakhir.data.model.AdminLoginData
+import com.example.projectakhir.data.model.PesananRequest
+import com.example.projectakhir.data.model.PesananResponse
+
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Path
@@ -54,4 +57,10 @@ interface ApiService {
         @Header("Authorization") authorization: String,
         @Path("id") id: Int
     ): Response<ApiResponse<Any>>
+
+    // Membuat pesanan Checkout
+    @POST("api/pesanan")
+    suspend fun buatPesanan(
+        @Body request: PesananRequest
+    ): Response<ApiResponse<PesananResponse>>
 }
