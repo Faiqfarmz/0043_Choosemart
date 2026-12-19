@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -33,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.projectakhir.data.model.Produk
@@ -309,7 +311,7 @@ private fun ProdukFormDialog(
     val kategoriAwal = produk?.kategoriId
         ?: daftarKategori.firstOrNull {
             it.second.equals(produk?.kategori, ignoreCase = true)
-        }?.first ?: 1
+        }?.first
 
     var kategoriId by remember(produk?.id) {
         mutableStateOf(kategoriAwal)
@@ -325,7 +327,7 @@ private fun ProdukFormDialog(
 
     val namaKategori = daftarKategori.firstOrNull {
         it.first == kategoriId
-    }?.second ?: "Makanan"
+    }?.second ?: "Pilih kategori"
 
     AlertDialog(
         onDismissRequest = {
@@ -350,7 +352,9 @@ private fun ProdukFormDialog(
                     label = { Text("Nama Produk") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    enabled = !isLoading
+                    enabled = !isLoading,
+                    isError = nama.isNotBlank() &&
+                            nama.trim().length < 3
                 )
 
                 OutlinedTextField(
@@ -361,7 +365,9 @@ private fun ProdukFormDialog(
                     },
                     label = { Text("Deskripsi") },
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = !isLoading
+                    enabled = !isLoading,
+                    isError = deskripsi.isNotBlank() &&
+                            deskripsi.trim().length < 10
                 )
 
                 OutlinedTextField(
@@ -373,7 +379,10 @@ private fun ProdukFormDialog(
                     label = { Text("Harga") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    enabled = !isLoading
+                    enabled = !isLoading,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Decimal
+                    )
                 )
 
                 OutlinedTextField(
@@ -385,7 +394,10 @@ private fun ProdukFormDialog(
                     label = { Text("Stok") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    enabled = !isLoading
+                    enabled = !isLoading,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number
+                    )
                 )
 
                 Box {
@@ -413,6 +425,7 @@ private fun ProdukFormDialog(
                                 onClick = {
                                     kategoriId = kategori.first
                                     kategoriMenuTerbuka = false
+                                    pesanValidasi = null
                                 }
                             )
                         }
@@ -442,26 +455,63 @@ private fun ProdukFormDialog(
             TextButton(
                 enabled = !isLoading,
                 onClick = {
+                    val namaBersih = nama.trim()
+                    val deskripsiBersih = deskripsi.trim()
                     val hargaAngka = harga.trim().toDoubleOrNull()
                     val stokAngka = stok.trim().toIntOrNull()
 
                     when {
-                        nama.isBlank() -> {
-                            pesanValidasi = "Nama produk wajib diisi"
+                        namaBersih.isEmpty() -> {
+                            pesanValidasi = "Nama produk wajib diisi."
                         }
 
-                        deskripsi.isBlank() -> {
-                            pesanValidasi = "Deskripsi wajib diisi"
-                        }
-
-                        hargaAngka == null || hargaAngka <= 0 -> {
+                        namaBersih.length < 3 ||
+                                namaBersih.length > 60 -> {
                             pesanValidasi =
-                                "Harga harus berupa angka lebih dari 0"
+                                "Nama produk harus terdiri dari 3 sampai 60 karakter."
+                        }
+
+                        !namaBersih.any { it.isLetter() } -> {
+                            pesanValidasi =
+                                "Nama produk tidak boleh hanya angka atau simbol."
+                        }
+
+                        !namaBersih.matches(
+                            Regex("^[\\p{L}\\p{N}\\s.,'()\\-]+$")
+                        ) -> {
+                            pesanValidasi =
+                                "Nama produk mengandung karakter yang tidak diperbolehkan."
+                        }
+
+                        deskripsiBersih.isEmpty() -> {
+                            pesanValidasi = "Deskripsi wajib diisi."
+                        }
+
+                        deskripsiBersih.length < 10 ||
+                                deskripsiBersih.length > 1000 -> {
+                            pesanValidasi =
+                                "Deskripsi harus terdiri dari 10 sampai 1000 karakter."
+                        }
+
+                        !deskripsiBersih.any { it.isLetter() } -> {
+                            pesanValidasi =
+                                "Deskripsi harus mengandung huruf."
+                        }
+
+                        hargaAngka == null ||
+                                !hargaAngka.isFinite() ||
+                                hargaAngka <= 0 -> {
+                            pesanValidasi =
+                                "Harga harus berupa angka lebih dari 0."
                         }
 
                         stokAngka == null || stokAngka < 0 -> {
                             pesanValidasi =
-                                "Stok harus berupa angka 0 atau lebih"
+                                "Stok harus berupa bilangan bulat 0 atau lebih."
+                        }
+
+                        kategoriId == null -> {
+                            pesanValidasi = "Kategori wajib dipilih."
                         }
 
                         else -> {
@@ -469,11 +519,11 @@ private fun ProdukFormDialog(
 
                             onSimpan(
                                 ProdukRequest(
-                                    namaProduk = nama.trim(),
-                                    deskripsi = deskripsi.trim(),
+                                    namaProduk = namaBersih,
+                                    deskripsi = deskripsiBersih,
                                     harga = hargaAngka,
                                     stok = stokAngka,
-                                    kategoriId = kategoriId,
+                                    kategoriId = kategoriId!!,
                                     gambar = produk?.gambar
                                 )
                             )
