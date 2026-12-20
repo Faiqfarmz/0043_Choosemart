@@ -14,6 +14,7 @@ import com.example.projectakhir.data.model.PesananAdmin
 import com.example.projectakhir.data.model.PesananDetailAdmin
 import com.example.projectakhir.data.model.UpdateStatusPesananRequest
 import com.example.projectakhir.data.model.UpdateStatusPesananResponse
+import com.example.projectakhir.data.model.LacakPesananApiResponse
 
 import retrofit2.Response
 import retrofit2.http.GET
@@ -23,6 +24,7 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.DELETE
 import retrofit2.http.Header
+import retrofit2.http.Query
 
 interface ApiService {
 
@@ -120,4 +122,15 @@ interface ApiService {
         @Path("id") id: Int,
         @Body request: UpdateStatusPesananRequest
     ): Response<ApiResponse<UpdateStatusPesananResponse>>
+
+    // ==========================================
+    // CUSTOMER ORDER TRACKING
+    // ==========================================
+
+    // Melacak pesanan pelanggan menggunakan kode dan nomor HP
+    @GET("api/pesanan/lacak")
+    suspend fun lacakPesanan(
+        @Query("kode_pesanan") kodePesanan: String,
+        @Query("no_hp") noHp: String
+    ): Response<LacakPesananApiResponse>
 }

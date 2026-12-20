@@ -21,8 +21,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+
 import com.example.projectakhir.data.model.Produk
 import com.example.projectakhir.data.session.AdminSession
+
 import com.example.projectakhir.ui.screen.CheckoutScreen
 import com.example.projectakhir.ui.screens.DashboardAdminScreen
 import com.example.projectakhir.ui.screens.DetailProdukScreen
@@ -32,6 +34,8 @@ import com.example.projectakhir.ui.screens.KelolaProdukScreen
 import com.example.projectakhir.ui.screens.KeranjangScreen
 import com.example.projectakhir.ui.screens.LoginAdminScreen
 import com.example.projectakhir.ui.screens.PesananScreen
+import com.example.projectakhir.ui.screens.LacakPesananScreen
+
 import com.example.projectakhir.ui.theme.ProjectAkhirTheme
 import com.example.projectakhir.viewmodel.KeranjangViewModel
 
@@ -69,6 +73,7 @@ class MainActivity : ComponentActivity() {
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
+
                                 Text(
                                     text = "CHOOSEMART",
                                     style = MaterialTheme.typography.headlineLarge,
@@ -85,6 +90,16 @@ class MainActivity : ComponentActivity() {
                                     }
                                 ) {
                                     Text("Mulai Belanja")
+                                }
+
+                                Spacer(modifier = Modifier.height(12.dp))
+
+                                Button(
+                                    onClick = {
+                                        halamanAktif = "lacakPesanan"
+                                    }
+                                ) {
+                                    Text("Lacak Pesanan")
                                 }
 
                                 Spacer(modifier = Modifier.height(12.dp))
@@ -149,6 +164,14 @@ class MainActivity : ComponentActivity() {
                                 keranjangViewModel = keranjangViewModel,
                                 onBack = {
                                     halamanAktif = "keranjang"
+                                }
+                            )
+                        }
+
+                        "lacakPesanan" -> {
+                            LacakPesananScreen(
+                                onKembali = {
+                                    halamanAktif = "beranda"
                                 }
                             )
                         }
