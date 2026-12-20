@@ -8,6 +8,8 @@ import com.example.projectakhir.data.model.AdminLoginRequest
 import com.example.projectakhir.data.model.AdminLoginData
 import com.example.projectakhir.data.model.PesananRequest
 import com.example.projectakhir.data.model.PesananResponse
+import com.example.projectakhir.data.model.Kategori
+import com.example.projectakhir.data.model.KategoriRequest
 
 import retrofit2.Response
 import retrofit2.http.GET
@@ -63,4 +65,30 @@ interface ApiService {
     suspend fun buatPesanan(
         @Body request: PesananRequest
     ): Response<ApiResponse<PesananResponse>>
+
+    // Menampilkan seluruh kategori
+    @GET("api/kategori")
+    suspend fun getKategori(): Response<ApiResponse<List<Kategori>>>
+
+    // Menambahkan kategori
+    @POST("api/kategori")
+    suspend fun tambahKategori(
+        @Header("Authorization") authorization: String,
+        @Body request: KategoriRequest
+    ): Response<ApiResponse<Kategori>>
+
+    // Mengedit kategori
+    @PUT("api/kategori/{id}")
+    suspend fun updateKategori(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: Int,
+        @Body request: KategoriRequest
+    ): Response<ApiResponse<Any>>
+
+    // Menghapus kategori
+    @DELETE("api/kategori/{id}")
+    suspend fun hapusKategori(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: Int
+    ): Response<ApiResponse<Any>>
 }

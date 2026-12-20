@@ -27,6 +27,7 @@ import com.example.projectakhir.ui.screen.CheckoutScreen
 import com.example.projectakhir.ui.screens.DashboardAdminScreen
 import com.example.projectakhir.ui.screens.DetailProdukScreen
 import com.example.projectakhir.ui.screens.KatalogScreen
+import com.example.projectakhir.ui.screens.KelolaKategoriScreen
 import com.example.projectakhir.ui.screens.KelolaProdukScreen
 import com.example.projectakhir.ui.screens.KeranjangScreen
 import com.example.projectakhir.ui.screens.LoginAdminScreen
@@ -186,9 +187,8 @@ class MainActivity : ComponentActivity() {
                         }
 
                         "kategori" -> {
-                            PlaceholderScreen(
-                                judul = "Kelola Kategori",
-                                pesan = "Halaman pengelolaan kategori.",
+                            KelolaKategoriScreen(
+                                modifier = Modifier.padding(innerPadding),
                                 onKembali = {
                                     halamanAktif = "dashboard"
                                 }
@@ -197,37 +197,6 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun PlaceholderScreen(
-    judul: String,
-    pesan: String,
-    onKembali: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = judul,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Text(pesan)
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        Button(onClick = onKembali) {
-            Text("Kembali")
         }
     }
 }
