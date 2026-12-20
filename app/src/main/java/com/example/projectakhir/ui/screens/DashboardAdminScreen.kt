@@ -25,6 +25,7 @@ fun DashboardAdminScreen(
     modifier: Modifier = Modifier,
     onKelolaProduk: () -> Unit,
     onKelolaKategori: () -> Unit,
+    onKelolaPesanan: () -> Unit,
     onLogout: () -> Unit
 ) {
     Column(
@@ -75,7 +76,7 @@ fun DashboardAdminScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Kelola data produk dan kategori UMKM melalui menu berikut."
+                    text = "Kelola data produk, kategori, dan pesanan UMKM melalui menu berikut."
                 )
             }
         }
@@ -106,6 +107,16 @@ fun DashboardAdminScreen(
             shape = RoundedCornerShape(12.dp)
         ) {
             Text("Kelola Kategori")
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Button(
+            onClick = onKelolaPesanan,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Text("Kelola Pesanan")
         }
 
         Spacer(modifier = Modifier.height(24.dp))

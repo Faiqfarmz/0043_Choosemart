@@ -13,15 +13,16 @@ import kotlinx.coroutines.launch
 
 class PesananViewModel : ViewModel() {
 
-    private val repository = PesananRepository(
-        RetrofitClient.apiService
-    )
+    private val repository =
+        PesananRepository(RetrofitClient.apiService)
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading
 
-    private val _pesananBerhasil = MutableStateFlow<PesananResponse?>(null)
-    val pesananBerhasil: StateFlow<PesananResponse?> = _pesananBerhasil
+    private val _pesananBerhasil =
+        MutableStateFlow<PesananResponse?>(null)
+    val pesananBerhasil: StateFlow<PesananResponse?> =
+        _pesananBerhasil
 
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
@@ -33,9 +34,11 @@ class PesananViewModel : ViewModel() {
             _pesananBerhasil.value = null
 
             try {
-                _pesananBerhasil.value = repository.buatPesanan(request)
+                _pesananBerhasil.value =
+                    repository.buatPesanan(request)
             } catch (e: Exception) {
-                _error.value = e.message ?: "Terjadi kesalahan saat membuat pesanan."
+                _error.value =
+                    e.message ?: "Gagal membuat pesanan."
             } finally {
                 _isLoading.value = false
             }
@@ -45,5 +48,6 @@ class PesananViewModel : ViewModel() {
     fun resetStatus() {
         _pesananBerhasil.value = null
         _error.value = null
+        _isLoading.value = false
     }
 }

@@ -31,6 +31,7 @@ import com.example.projectakhir.ui.screens.KelolaKategoriScreen
 import com.example.projectakhir.ui.screens.KelolaProdukScreen
 import com.example.projectakhir.ui.screens.KeranjangScreen
 import com.example.projectakhir.ui.screens.LoginAdminScreen
+import com.example.projectakhir.ui.screens.PesananScreen
 import com.example.projectakhir.ui.theme.ProjectAkhirTheme
 import com.example.projectakhir.viewmodel.KeranjangViewModel
 
@@ -170,6 +171,9 @@ class MainActivity : ComponentActivity() {
                                 onKelolaKategori = {
                                     halamanAktif = "kategori"
                                 },
+                                onKelolaPesanan = {
+                                    halamanAktif = "pesanan"
+                                },
                                 onLogout = {
                                     AdminSession.clear()
                                     halamanAktif = "beranda"
@@ -188,6 +192,15 @@ class MainActivity : ComponentActivity() {
 
                         "kategori" -> {
                             KelolaKategoriScreen(
+                                modifier = Modifier.padding(innerPadding),
+                                onKembali = {
+                                    halamanAktif = "dashboard"
+                                }
+                            )
+                        }
+
+                        "pesanan" -> {
+                            PesananScreen(
                                 modifier = Modifier.padding(innerPadding),
                                 onKembali = {
                                     halamanAktif = "dashboard"

@@ -10,6 +10,10 @@ import com.example.projectakhir.data.model.PesananRequest
 import com.example.projectakhir.data.model.PesananResponse
 import com.example.projectakhir.data.model.Kategori
 import com.example.projectakhir.data.model.KategoriRequest
+import com.example.projectakhir.data.model.PesananAdmin
+import com.example.projectakhir.data.model.PesananDetailAdmin
+import com.example.projectakhir.data.model.UpdateStatusPesananRequest
+import com.example.projectakhir.data.model.UpdateStatusPesananResponse
 
 import retrofit2.Response
 import retrofit2.http.GET
@@ -91,4 +95,29 @@ interface ApiService {
         @Header("Authorization") authorization: String,
         @Path("id") id: Int
     ): Response<ApiResponse<Any>>
+
+    // ==========================================
+    // ADMIN ORDER MANAGEMENT
+    // ==========================================
+
+    // Menampilkan seluruh pesanan (Admin)
+    @GET("api/pesanan")
+    suspend fun getAllPesanan(
+        @Header("Authorization") authorization: String
+    ): Response<ApiResponse<List<PesananAdmin>>>
+
+    // Menampilkan detail pesanan (Admin)
+    @GET("api/pesanan/{id}")
+    suspend fun getPesananById(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: Int
+    ): Response<ApiResponse<PesananDetailAdmin>>
+
+    // Mengubah status pesanan (Admin)
+    @PUT("api/pesanan/{id}/status")
+    suspend fun updateStatusPesanan(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: Int,
+        @Body request: UpdateStatusPesananRequest
+    ): Response<ApiResponse<UpdateStatusPesananResponse>>
 }
