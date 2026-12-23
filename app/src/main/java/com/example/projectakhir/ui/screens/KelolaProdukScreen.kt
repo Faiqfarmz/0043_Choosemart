@@ -2,37 +2,19 @@
 package com.example.projectakhir.ui.screens
 
 import android.util.Log
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -42,6 +24,13 @@ import com.example.projectakhir.data.model.ProdukRequest
 import com.example.projectakhir.viewmodel.ProdukViewModel
 import java.text.NumberFormat
 import java.util.Locale
+
+private val ProdukNavy = Color(0xFF172B4D)
+private val ProdukNavyLight = Color(0xFF29466F)
+private val ProdukBackground = Color(0xFFF4F6FA)
+private val ProdukTextDark = Color(0xFF263449)
+private val ProdukTextMuted = Color(0xFF8290A3)
+private val ProdukRed = Color(0xFFD64545)
 
 private val daftarKategori = listOf(
     1 to "Makanan",
@@ -84,125 +73,319 @@ fun KelolaProdukScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .background(ProdukBackground)
+            .padding(20.dp)
     ) {
-        Text(
-            text = "Kelola Produk",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = "Kelola Produk",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = ProdukNavy
+                )
 
-        Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
-        Text("Daftar produk CHOOSEMART")
+                Text(
+                    text = "Kelola seluruh produk CHOOSEMART",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ProdukTextMuted
+                )
+            }
 
-        Spacer(modifier = Modifier.height(16.dp))
+            TextButton(
+                onClick = onKembali,
+                enabled = !isOperationLoading
+            ) {
+                Text(
+                    text = "Kembali",
+                    color = ProdukNavy,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = ProdukNavy
+            ),
+            elevation = CardDefaults.cardElevation(3.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp)
+            ) {
+                Text(
+                    text = "Manajemen Produk",
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = "Tambahkan dan atur produk yang tersedia di CHOOSEMART.",
+                    color = Color.White.copy(alpha = 0.8f),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Button(
+                    onClick = {
+                        viewModel.clearMessage()
+                        produkDiedit = null
+                        tampilForm = true
+                    },
+                    enabled = !isOperationLoading,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.White,
+                        contentColor = ProdukNavy
+                    )
+                ) {
+                    Text(
+                        text = "Tambah Produk",
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(18.dp))
+
+        if (successMessage != null) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color(0xFFE5F5EB)
+                )
+            ) {
+                Text(
+                    text = successMessage!!,
+                    color = Color(0xFF237A46),
+                    modifier = Modifier.padding(14.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+        }
+
+        if (error != null && !tampilForm) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color(0xFFFFEBEE)
+                )
+            ) {
+                Text(
+                    text = error!!,
+                    color = ProdukRed,
+                    modifier = Modifier.padding(14.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+        }
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Button(
-                onClick = {
-                    viewModel.clearMessage()
-                    produkDiedit = null
-                    tampilForm = true
-                },
-                modifier = Modifier.weight(1f),
-                enabled = !isOperationLoading
-            ) {
-                Text("Tambah Produk")
-            }
+            Text(
+                text = "Daftar Produk",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = ProdukTextDark
+            )
 
-            OutlinedButton(
-                onClick = onKembali,
-                modifier = Modifier.weight(1f)
+            Surface(
+                color = Color(0xFFE5EAF2),
+                shape = RoundedCornerShape(20.dp)
             ) {
-                Text("Kembali")
+                Text(
+                    text = "${daftarProduk.size} Produk",
+                    modifier = Modifier.padding(
+                        horizontal = 12.dp,
+                        vertical = 6.dp
+                    ),
+                    color = ProdukNavy,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        if (successMessage != null) {
-            Text(
-                text = successMessage!!,
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
+        when {
+            isLoading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = ProdukNavy)
+                }
+            }
 
-        if (error != null) {
-            Text(
-                text = error!!,
-                color = MaterialTheme.colorScheme.error
-            )
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        if (isLoading) {
-            CircularProgressIndicator()
-        } else if (daftarProduk.isEmpty()) {
-            Text("Belum ada produk.")
-        } else {
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(
-                    items = daftarProduk,
-                    key = { it.id }
-                ) { produk ->
-
-                    Card(
-                        modifier = Modifier.fillMaxWidth()
+            daftarProduk.isEmpty() -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp)
+                        Text(
+                            text = "Belum ada produk",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = ProdukTextDark,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        Text(
+                            text = "Silakan tambahkan produk baru.",
+                            color = ProdukTextMuted
+                        )
+                    }
+                }
+            }
+
+            else -> {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(
+                        items = daftarProduk,
+                        key = { it.id }
+                    ) { produk ->
+
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = Color.White
+                            ),
+                            elevation = CardDefaults.cardElevation(
+                                defaultElevation = 2.dp
+                            )
                         ) {
-                            Text(
-                                text = produk.nama,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-
-                            Spacer(modifier = Modifier.height(6.dp))
-
-                            Text("Kategori: ${produk.kategori}")
-                            Text("Stok: ${produk.stok}")
-
-                            Text(
-                                text = formatRupiah.format(produk.harga),
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Bold
-                            )
-
-                            Text(produk.deskripsi)
-
-                            Spacer(modifier = Modifier.height(12.dp))
-
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            Column(
+                                modifier = Modifier.padding(16.dp)
                             ) {
-                                OutlinedButton(
-                                    onClick = {
-                                        viewModel.clearMessage()
-                                        produkDiedit = produk
-                                        tampilForm = true
-                                    },
-                                    enabled = !isOperationLoading
+                                Text(
+                                    text = produk.nama,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ProdukNavy
+                                )
+
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                Surface(
+                                    color = Color(0xFFE9EEF6),
+                                    shape = RoundedCornerShape(8.dp)
                                 ) {
-                                    Text("Edit")
+                                    Text(
+                                        text = produk.kategori,
+                                        modifier = Modifier.padding(
+                                            horizontal = 10.dp,
+                                            vertical = 5.dp
+                                        ),
+                                        color = ProdukNavy,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
                                 }
 
-                                OutlinedButton(
-                                    onClick = {
-                                        viewModel.clearMessage()
-                                        produkDihapus = produk
-                                    },
-                                    enabled = !isOperationLoading
+                                Spacer(modifier = Modifier.height(10.dp))
+
+                                Text(
+                                    text = formatRupiah.format(produk.harga),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ProdukNavyLight
+                                )
+
+                                Spacer(modifier = Modifier.height(5.dp))
+
+                                Text(
+                                    text = "Stok: ${produk.stok}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = ProdukTextDark
+                                )
+
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                Text(
+                                    text = produk.deskripsi,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = ProdukTextMuted
+                                )
+
+                                Spacer(modifier = Modifier.height(16.dp))
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
-                                    Text("Hapus")
+                                    OutlinedButton(
+                                        onClick = {
+                                            viewModel.clearMessage()
+                                            produkDiedit = produk
+                                            tampilForm = true
+                                        },
+                                        enabled = !isOperationLoading,
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(10.dp)
+                                    ) {
+                                        Text(
+                                            text = "Edit",
+                                            color = ProdukNavy,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
+
+                                    Button(
+                                        onClick = {
+                                            viewModel.clearMessage()
+                                            produkDihapus = produk
+                                        },
+                                        enabled = !isOperationLoading,
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(10.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = ProdukRed
+                                        )
+                                    ) {
+                                        Text(
+                                            text = "Hapus",
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -212,8 +395,12 @@ fun KelolaProdukScreen(
         }
 
         if (isOperationLoading) {
-            Spacer(modifier = Modifier.height(8.dp))
-            CircularProgressIndicator()
+            LinearProgressIndicator(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                color = ProdukNavy
+            )
         }
     }
 
@@ -254,18 +441,29 @@ fun KelolaProdukScreen(
                     produkDihapus = null
                 }
             },
+            shape = RoundedCornerShape(20.dp),
             title = {
-                Text("Hapus Produk")
+                Text(
+                    text = "Hapus Produk",
+                    fontWeight = FontWeight.Bold,
+                    color = ProdukNavy
+                )
             },
             text = {
-                Text("Apakah kamu yakin ingin menghapus ${produk.nama}?")
+                Text(
+                    text = "Apakah kamu yakin ingin menghapus ${produk.nama}?"
+                )
             },
             confirmButton = {
-                TextButton(
+                Button(
                     enabled = !isOperationLoading,
                     onClick = {
                         viewModel.hapusProduk(produk.id)
-                    }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ProdukRed
+                    ),
+                    shape = RoundedCornerShape(10.dp)
                 ) {
                     Text("Ya, Hapus")
                 }
@@ -277,7 +475,10 @@ fun KelolaProdukScreen(
                         produkDihapus = null
                     }
                 ) {
-                    Text("Batal")
+                    Text(
+                        text = "Batal",
+                        color = ProdukNavy
+                    )
                 }
             }
         )
@@ -333,14 +534,31 @@ private fun ProdukFormDialog(
         onDismissRequest = {
             if (!isLoading) onDismiss()
         },
+        shape = RoundedCornerShape(20.dp),
         title = {
-            Text(
-                if (produk == null) "Tambah Produk"
-                else "Edit Produk"
-            )
+            Column {
+                Text(
+                    text = if (produk == null) "Tambah Produk"
+                    else "Edit Produk",
+                    fontWeight = FontWeight.Bold,
+                    color = ProdukNavy
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = "Lengkapi informasi produk berikut.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ProdukTextMuted
+                )
+            }
         },
         text = {
             Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 430.dp)
+                    .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 OutlinedTextField(
@@ -350,8 +568,10 @@ private fun ProdukFormDialog(
                         pesanValidasi = null
                     },
                     label = { Text("Nama Produk") },
+                    placeholder = { Text("Masukkan nama produk") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
                     enabled = !isLoading,
                     isError = nama.isNotBlank() &&
                             nama.trim().length < 3
@@ -364,7 +584,9 @@ private fun ProdukFormDialog(
                         pesanValidasi = null
                     },
                     label = { Text("Deskripsi") },
+                    placeholder = { Text("Masukkan deskripsi produk") },
                     modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
                     enabled = !isLoading,
                     isError = deskripsi.isNotBlank() &&
                             deskripsi.trim().length < 10
@@ -377,8 +599,10 @@ private fun ProdukFormDialog(
                         pesanValidasi = null
                     },
                     label = { Text("Harga") },
+                    placeholder = { Text("Contoh: 15000") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
                     enabled = !isLoading,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Decimal
@@ -392,8 +616,10 @@ private fun ProdukFormDialog(
                         pesanValidasi = null
                     },
                     label = { Text("Stok") },
+                    placeholder = { Text("Masukkan jumlah stok") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
                     enabled = !isLoading,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Number
@@ -406,9 +632,13 @@ private fun ProdukFormDialog(
                             kategoriMenuTerbuka = true
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        enabled = !isLoading
+                        enabled = !isLoading,
+                        shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Kategori: $namaKategori")
+                        Text(
+                            text = "Kategori: $namaKategori",
+                            color = ProdukNavy
+                        )
                     }
 
                     DropdownMenu(
@@ -435,24 +665,29 @@ private fun ProdukFormDialog(
                 if (pesanValidasi != null) {
                     Text(
                         text = pesanValidasi!!,
-                        color = MaterialTheme.colorScheme.error
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
 
                 if (error != null) {
                     Text(
                         text = error,
-                        color = MaterialTheme.colorScheme.error
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
 
                 if (isLoading) {
-                    CircularProgressIndicator()
+                    LinearProgressIndicator(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = ProdukNavy
+                    )
                 }
             }
         },
         confirmButton = {
-            TextButton(
+            Button(
                 enabled = !isLoading,
                 onClick = {
                     val namaBersih = nama.trim()
@@ -529,9 +764,16 @@ private fun ProdukFormDialog(
                             )
                         }
                     }
-                }
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = ProdukNavy
+                ),
+                shape = RoundedCornerShape(10.dp)
             ) {
-                Text(if (isLoading) "Menyimpan..." else "Simpan")
+                Text(
+                    if (isLoading) "Menyimpan..." else "Simpan",
+                    fontWeight = FontWeight.Bold
+                )
             }
         },
         dismissButton = {
@@ -539,7 +781,10 @@ private fun ProdukFormDialog(
                 enabled = !isLoading,
                 onClick = onDismiss
             ) {
-                Text("Batal")
+                Text(
+                    text = "Batal",
+                    color = ProdukNavy
+                )
             }
         }
     )
