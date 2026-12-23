@@ -5,27 +5,19 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.example.projectakhir.data.model.Produk
 import com.example.projectakhir.data.session.AdminSession
 
 import com.example.projectakhir.ui.screen.CheckoutScreen
+import com.example.projectakhir.ui.screens.BerandaScreen
 import com.example.projectakhir.ui.screens.DashboardAdminScreen
 import com.example.projectakhir.ui.screens.DetailProdukScreen
 import com.example.projectakhir.ui.screens.KatalogScreen
@@ -64,56 +56,28 @@ class MainActivity : ComponentActivity() {
 
                     when (halamanAktif) {
 
+                        // BERANDA CHOOSEMART
                         "beranda" -> {
-                            Column(
+                            Box(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .padding(innerPadding)
-                                    .padding(24.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
                             ) {
-
-                                Text(
-                                    text = "CHOOSEMART",
-                                    style = MaterialTheme.typography.headlineLarge,
-                                    fontWeight = FontWeight.Bold
-                                )
-
-                                Text("Choose Local, Support Local.")
-
-                                Spacer(modifier = Modifier.height(32.dp))
-
-                                Button(
-                                    onClick = {
+                                BerandaScreen(
+                                    onMulaiBelanja = {
                                         halamanAktif = "katalog"
-                                    }
-                                ) {
-                                    Text("Mulai Belanja")
-                                }
-
-                                Spacer(modifier = Modifier.height(12.dp))
-
-                                Button(
-                                    onClick = {
+                                    },
+                                    onLacakPesanan = {
                                         halamanAktif = "lacakPesanan"
-                                    }
-                                ) {
-                                    Text("Lacak Pesanan")
-                                }
-
-                                Spacer(modifier = Modifier.height(12.dp))
-
-                                Button(
-                                    onClick = {
+                                    },
+                                    onLoginAdmin = {
                                         halamanAktif = "login"
                                     }
-                                ) {
-                                    Text("Login Admin")
-                                }
+                                )
                             }
                         }
 
+                        // KATALOG PRODUK
                         "katalog" -> {
                             KatalogScreen(
                                 modifier = Modifier.padding(innerPadding),
@@ -127,6 +91,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
+                        // DETAIL PRODUK
                         "detail" -> {
                             produkDipilih?.let { produk ->
                                 DetailProdukScreen(
@@ -146,6 +111,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
 
+                        // KERANJANG
                         "keranjang" -> {
                             KeranjangScreen(
                                 modifier = Modifier.padding(innerPadding),
@@ -159,6 +125,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
+                        // CHECKOUT
                         "checkout" -> {
                             CheckoutScreen(
                                 keranjangViewModel = keranjangViewModel,
@@ -168,6 +135,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
+                        // LACAK PESANAN
                         "lacakPesanan" -> {
                             LacakPesananScreen(
                                 onKembali = {
@@ -176,6 +144,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
+                        // LOGIN ADMIN
                         "login" -> {
                             LoginAdminScreen(
                                 modifier = Modifier.padding(innerPadding),
@@ -185,6 +154,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
+                        // DASHBOARD ADMIN
                         "dashboard" -> {
                             DashboardAdminScreen(
                                 modifier = Modifier.padding(innerPadding),
@@ -204,6 +174,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
+                        // KELOLA PRODUK
                         "produk" -> {
                             KelolaProdukScreen(
                                 modifier = Modifier.padding(innerPadding),
@@ -213,6 +184,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
+                        // KELOLA KATEGORI
                         "kategori" -> {
                             KelolaKategoriScreen(
                                 modifier = Modifier.padding(innerPadding),
@@ -222,6 +194,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
+                        // MANAJEMEN PESANAN ADMIN
                         "pesanan" -> {
                             PesananScreen(
                                 modifier = Modifier.padding(innerPadding),
