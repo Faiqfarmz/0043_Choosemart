@@ -1,47 +1,32 @@
 
 package com.example.projectakhir.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.projectakhir.data.model.Produk
 import com.example.projectakhir.viewmodel.ProdukViewModel
 import java.text.NumberFormat
 import java.util.Locale
+
+private val KatalogNavy = Color(0xFF142B4A)
+private val KatalogBackground = Color(0xFFF4F6FA)
+private val KatalogGrey = Color(0xFF788397)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,9 +36,9 @@ fun KatalogScreen(
     onProdukClick: (Produk) -> Unit,
     onKeranjangClick: () -> Unit
 ) {
-    val daftarProduk by viewModel.daftarProduk.collectAsState()
-    val isLoading by viewModel.isLoading.collectAsState()
-    val error by viewModel.error.collectAsState()
+    val daftarProduk by viewModel.daftarProduk.collectAsStateWithLifecycle()
+    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+    val error by viewModel.error.collectAsStateWithLifecycle()
 
     var pencarian by remember { mutableStateOf("") }
     var kategoriDipilih by remember { mutableStateOf("Semua") }
@@ -84,22 +69,39 @@ fun KatalogScreen(
 
     Scaffold(
         modifier = modifier,
+        containerColor = KatalogBackground,
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = "CHOOSEMART",
-                        fontWeight = FontWeight.Bold
-                    )
+                    Column {
+                        Text(
+                            text = "CHOOSEMART",
+                            fontWeight = FontWeight.ExtraBold,
+                            color = KatalogNavy
+                        )
+
+                        Text(
+                            text = "Choose Local, Support Local.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = KatalogGrey
+                        )
+                    }
                 },
                 actions = {
                     Button(
                         onClick = onKeranjangClick,
-                        modifier = Modifier.padding(end = 8.dp)
+                        modifier = Modifier.padding(end = 12.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = KatalogNavy
+                        )
                     ) {
                         Text("Keranjang")
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.White
+                )
             )
         }
     ) { innerPadding ->
@@ -108,22 +110,59 @@ fun KatalogScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp)
+                .padding(horizontal = 16.dp)
         ) {
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = KatalogNavy
+                ),
+                elevation = CardDefaults.cardElevation(
+                    defaultElevation = 3.dp
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp)
+                ) {
+                    Text(
+                        text = "Belanja Produk Lokal",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color.White
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "Temukan berbagai produk pilihan dari UMKM lokal. Dukung usaha lokal bersama CHOOSEMART.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color(0xFFDCE5F0)
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = "Belanja Mudah • Produk Berkualitas",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
             Text(
-                text = "Choose Local, Support Local.",
-                style = MaterialTheme.typography.bodyMedium
+                text = "Temukan Produk",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = KatalogNavy
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = "Temukan Produk Lokal",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             OutlinedTextField(
                 value = pencarian,
@@ -131,21 +170,36 @@ fun KatalogScreen(
                     pencarian = it
                 },
                 modifier = Modifier.fillMaxWidth(),
-                label = {
-                    Text("Cari produk...")
+                placeholder = {
+                    Text("Cari nama produk...")
                 },
-                singleLine = true
+                leadingIcon = {
+                    Text(
+                        text = "⌕",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = KatalogGrey
+                    )
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(14.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = KatalogNavy,
+                    unfocusedBorderColor = Color(0xFFDCE1E8),
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = Color.White
+                )
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(18.dp))
 
             Text(
-                text = "Kategori",
+                text = "Kategori Produk",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = KatalogNavy
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -158,46 +212,100 @@ fun KatalogScreen(
                         },
                         label = {
                             Text(kategori)
-                        }
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = KatalogNavy,
+                            selectedLabelColor = Color.White,
+                            containerColor = Color.White
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = kategoriDipilih == kategori,
+                            borderColor = Color(0xFFDCE1E8),
+                            selectedBorderColor = KatalogNavy
+                        )
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(18.dp))
 
-            Text(
-                text = "Produk Pilihan",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Produk Pilihan",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = KatalogNavy
+                )
+
+                Text(
+                    text = "${produkTampil.size} Produk",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = KatalogGrey
+                )
+            }
 
             Spacer(modifier = Modifier.height(12.dp))
 
             when {
                 isLoading -> {
                     Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
                     ) {
-                        CircularProgressIndicator()
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text("Memuat produk...")
+                        CircularProgressIndicator(
+                            color = KatalogNavy
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Text(
+                            text = "Memuat produk...",
+                            color = KatalogGrey
+                        )
                     }
                 }
 
                 error != null -> {
                     Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            text = "Gagal memuat produk: $error",
+                            text = "Gagal memuat produk",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = KatalogNavy
+                        )
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        Text(
+                            text = error ?: "",
                             color = MaterialTheme.colorScheme.error
                         )
+
+                        Spacer(modifier = Modifier.height(12.dp))
 
                         Button(
                             onClick = {
                                 viewModel.getProduk()
-                            }
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = KatalogNavy
+                            ),
+                            shape = RoundedCornerShape(12.dp)
                         ) {
                             Text("Coba Lagi")
                         }
@@ -205,7 +313,27 @@ fun KatalogScreen(
                 }
 
                 produkTampil.isEmpty() -> {
-                    Text("Belum ada produk yang tersedia.")
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = "Produk Tidak Ditemukan",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = KatalogNavy
+                        )
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        Text(
+                            text = "Coba kata kunci atau kategori lainnya.",
+                            color = KatalogGrey
+                        )
+                    }
                 }
 
                 else -> {
@@ -213,66 +341,104 @@ fun KatalogScreen(
                         columns = GridCells.Fixed(2),
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = PaddingValues(bottom = 16.dp)
                     ) {
-                        items(produkTampil) { produk ->
+                        items(
+                            items = produkTampil,
+                            key = { it.id }
+                        ) { produk ->
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable {
                                         onProdukClick(produk)
                                     },
+                                shape = RoundedCornerShape(16.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = Color.White
+                                ),
                                 elevation = CardDefaults.cardElevation(
-                                    defaultElevation = 3.dp
+                                    defaultElevation = 2.dp
                                 )
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(12.dp)
+                                    modifier = Modifier.padding(13.dp)
                                 ) {
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        color = Color(0xFFEAF0F7),
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(82.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = "CHOOSEMART",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = KatalogNavy
+                                            )
+                                        }
+                                    }
+
+                                    Spacer(modifier = Modifier.height(12.dp))
+
                                     Text(
                                         text = produk.nama,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = KatalogNavy,
+                                        maxLines = 2,
+                                        minLines = 2
                                     )
 
-                                    Spacer(
-                                        modifier = Modifier.height(6.dp)
-                                    )
+                                    Spacer(modifier = Modifier.height(5.dp))
 
                                     Text(
                                         text = produk.kategori,
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = KatalogGrey
                                     )
 
-                                    Spacer(
-                                        modifier = Modifier.height(8.dp)
-                                    )
+                                    Spacer(modifier = Modifier.height(9.dp))
 
                                     Text(
                                         text = formatRupiah.format(produk.harga),
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = KatalogNavy
                                     )
 
-                                    Spacer(
-                                        modifier = Modifier.height(6.dp)
-                                    )
+                                    Spacer(modifier = Modifier.height(5.dp))
 
                                     Text(
                                         text = "Stok: ${produk.stok}",
-                                        style = MaterialTheme.typography.bodySmall
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = KatalogGrey
                                     )
 
-                                    Spacer(
-                                        modifier = Modifier.height(8.dp)
-                                    )
+                                    Spacer(modifier = Modifier.height(12.dp))
 
-                                    Text(
-                                        text = "Lihat Detail →",
-                                        color = MaterialTheme.colorScheme.primary,
-                                        style = MaterialTheme.typography.labelLarge
-                                    )
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        color = KatalogNavy,
+                                        shape = RoundedCornerShape(9.dp)
+                                    ) {
+                                        Text(
+                                            text = "Lihat Detail →",
+                                            modifier = Modifier.padding(
+                                                horizontal = 8.dp,
+                                                vertical = 9.dp
+                                            ),
+                                            color = Color.White,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
                                 }
                             }
                         }
