@@ -124,6 +124,16 @@ interface ApiService {
     ): Response<ApiResponse<UpdateStatusPesananResponse>>
 
     // ==========================================
+    // CUSTOMER ORDER HISTORY
+    // ==========================================
+
+    // Mengambil riwayat pesanan pelanggan
+    @GET("api/pesanan/riwayat")
+    suspend fun getRiwayatPesanan(
+        @Query("no_hp") noHp: String
+    ): Response<ApiResponse<List<PesananAdmin>>>
+
+    // ==========================================
     // CUSTOMER ORDER TRACKING
     // ==========================================
 

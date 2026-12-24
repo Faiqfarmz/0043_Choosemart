@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -13,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.projectakhir.data.model.DetailPesananRequest
@@ -32,6 +32,9 @@ private val CheckoutSoftNavy = Color(0xFFE8EDF5)
 fun CheckoutScreen(
     keranjangViewModel: KeranjangViewModel,
     onBack: () -> Unit,
+    onCheckoutBerhasil: (
+        String, String, String, String, String, String
+    ) -> Unit,
     pesananViewModel: PesananViewModel = viewModel()
 ) {
     val daftarKeranjang by
@@ -58,6 +61,22 @@ fun CheckoutScreen(
         Locale("id", "ID")
     )
 
+    LaunchedEffect(pesananBerhasil) {
+        pesananBerhasil?.let { hasil ->
+            onCheckoutBerhasil(
+                hasil.kodePesanan,
+                namaPelanggan,
+                noHp,
+                alamat,
+                metodePembayaran,
+                hasil.totalHarga.toString()
+            )
+
+            keranjangViewModel.kosongkanKeranjang()
+            pesananViewModel.resetStatus()
+        }
+    }
+
     Scaffold(
         containerColor = CheckoutBackground,
         topBar = {
@@ -69,6 +88,7 @@ fun CheckoutScreen(
                             fontWeight = FontWeight.Bold,
                             color = CheckoutNavy
                         )
+
                         Text(
                             "CHOOSEMART",
                             style = MaterialTheme.typography.labelSmall,
@@ -100,7 +120,6 @@ fun CheckoutScreen(
                 .padding(16.dp)
         ) {
 
-            // HEADER
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
@@ -130,7 +149,6 @@ fun CheckoutScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // DATA PELANGGAN
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
@@ -188,7 +206,6 @@ fun CheckoutScreen(
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            // METODE PEMBAYARAN
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
@@ -209,7 +226,6 @@ fun CheckoutScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     pilihanPembayaran.forEach { pilihan ->
-
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -248,7 +264,6 @@ fun CheckoutScreen(
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            // RINGKASAN PESANAN
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
@@ -269,7 +284,6 @@ fun CheckoutScreen(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     daftarKeranjang.forEach { item ->
-
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -328,7 +342,6 @@ fun CheckoutScreen(
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            // ERROR MESSAGE
             if (error != null) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -347,7 +360,6 @@ fun CheckoutScreen(
                 Spacer(modifier = Modifier.height(12.dp))
             }
 
-            // BUTTON CHECKOUT
             Button(
                 onClick = {
                     val request = PesananRequest(
@@ -394,72 +406,5 @@ fun CheckoutScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
         }
-    }
-
-    // DIALOG PESANAN BERHASIL
-    if (pesananBerhasil != null) {
-        AlertDialog(
-            onDismissRequest = {},
-            shape = RoundedCornerShape(20.dp),
-            containerColor = Color.White,
-            title = {
-                Text(
-                    "Pesanan Berhasil!",
-                    fontWeight = FontWeight.Bold,
-                    color = CheckoutNavy
-                )
-            },
-            text = {
-                Column {
-                    Text(
-                        "Pesanan kamu berhasil dibuat.",
-                        color = Color.Gray
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        "Kode Pesanan",
-                        fontWeight = FontWeight.Bold,
-                        color = CheckoutNavy
-                    )
-
-                    Text(
-                        pesananBerhasil?.kodePesanan ?: "",
-                        color = CheckoutNavy
-                    )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Text(
-                        "Total Pembayaran",
-                        fontWeight = FontWeight.Bold,
-                        color = CheckoutNavy
-                    )
-
-                    Text(
-                        formatRupiah.format(
-                            pesananBerhasil?.totalHarga ?: 0.0
-                        ),
-                        color = CheckoutNavy
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        keranjangViewModel.kosongkanKeranjang()
-                        pesananViewModel.resetStatus()
-                        onBack()
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = CheckoutNavy
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Selesai")
-                }
-            }
-        )
     }
 }

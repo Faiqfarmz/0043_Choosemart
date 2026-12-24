@@ -11,74 +11,41 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
-private val BerandaNavy = Color(0xFF405581)
-private val BerandaDark = Color(0xFF263858)
-private val BerandaBackground = Color(0xFFF5F6FA)
+private val BerandaNavy = Color(0xFF172B4D)
+private val BerandaBackground = Color(0xFFF3F5F9)
 
 @Composable
 fun BerandaScreen(
     onMulaiBelanja: () -> Unit,
     onLacakPesanan: () -> Unit,
-    onLoginAdmin: () -> Unit
+    onLoginAdmin: () -> Unit,
+    onPesananSaya: () -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(BerandaBackground)
-            .padding(22.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(20.dp)
     ) {
+        Text(
+            "CHOOSEMART",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.ExtraBold,
+            color = BerandaNavy
+        )
 
-        Spacer(modifier = Modifier.height(38.dp))
+        Text(
+            "Belanja mudah, cepat, dan nyaman.",
+            color = Color.Gray
+        )
 
-        // HEADER
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                Text(
-                    text = "CHOOSEMART",
-                    fontSize = 25.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = BerandaNavy,
-                    letterSpacing = 0.5.sp
-                )
+        Spacer(modifier = Modifier.height(24.dp))
 
-                Text(
-                    text = "Choose Local, Support Local.",
-                    fontSize = 12.sp,
-                    color = Color.Gray
-                )
-            }
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = Color(0xFFE3E9F5)
-            ) {
-                Text(
-                    text = "🛍️",
-                    modifier = Modifier.padding(12.dp),
-                    fontSize = 24.sp
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(30.dp))
-
-        // HERO BANNER
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = BerandaNavy
-            )
+            shape = RoundedCornerShape(22.dp)
         ) {
             Box(
                 modifier = Modifier
@@ -87,152 +54,126 @@ fun BerandaScreen(
                         Brush.linearGradient(
                             listOf(
                                 BerandaNavy,
-                                BerandaDark
+                                Color(0xFF344F78)
                             )
                         )
                     )
-                    .padding(22.dp)
+                    .padding(24.dp)
             ) {
                 Column {
                     Text(
-                        text = "SELAMAT DATANG DI",
-                        color = Color.White.copy(alpha = 0.8f),
-                        fontSize = 11.sp,
+                        "Selamat Datang!",
+                        style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.5.sp
+                        color = Color.White
                     )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "Belanja Produk Lokal Lebih Mudah!",
-                        color = Color.White,
-                        fontSize = 25.sp,
-                        fontWeight = FontWeight.Bold,
-                        lineHeight = 32.sp
+                        "Temukan berbagai produk pilihan dan nikmati pengalaman belanja yang praktis bersama CHOOSEMART.",
+                        color = Color.White.copy(alpha = 0.85f)
                     )
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
 
-                    Text(
-                        text = "Temukan berbagai produk UMKM pilihan dalam satu aplikasi CHOOSEMART.",
-                        color = Color.White.copy(alpha = 0.85f),
-                        fontSize = 13.sp,
-                        lineHeight = 20.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(18.dp))
-
-                    Surface(
-                        shape = RoundedCornerShape(50.dp),
-                        color = Color.White.copy(alpha = 0.18f)
+                    Button(
+                        onClick = onMulaiBelanja,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.White
+                        ),
+                        shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(
-                            text = "Dukung Produk Lokal 🇮🇩",
-                            modifier = Modifier.padding(
-                                horizontal = 14.dp,
-                                vertical = 8.dp
-                            ),
-                            color = Color.White,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold
+                            "Mulai Belanja",
+                            color = BerandaNavy,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
-        // MENU TITLE
         Text(
-            text = "Mulai Jelajahi CHOOSEMART",
-            modifier = Modifier.fillMaxWidth(),
-            fontSize = 19.sp,
+            "Menu Utama",
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF252D40)
-        )
-
-        Spacer(modifier = Modifier.height(7.dp))
-
-        Text(
-            text = "Pilih layanan yang ingin kamu gunakan.",
-            modifier = Modifier.fillMaxWidth(),
-            fontSize = 12.sp,
-            color = Color.Gray
-        )
-
-        Spacer(modifier = Modifier.height(18.dp))
-
-        // MULAI BELANJA
-        Button(
-            onClick = onMulaiBelanja,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(58.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = BerandaNavy
-            )
-        ) {
-            Text(
-                text = "🛍️   Mulai Belanja",
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
-
-        Spacer(modifier = Modifier.height(13.dp))
-
-        // LACAK PESANAN
-        OutlinedButton(
-            onClick = onLacakPesanan,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(58.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = BerandaNavy
-            )
-        ) {
-            Text(
-                text = "📦   Lacak Pesanan",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
-
-        Spacer(modifier = Modifier.height(13.dp))
-
-        // LOGIN ADMIN
-        TextButton(
-            onClick = onLoginAdmin,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = "Login Administrator",
-                fontSize = 13.sp,
-                color = BerandaNavy,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        HorizontalDivider(
-            color = Color(0xFFE1E4EC)
+            color = BerandaNavy
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        Text(
-            text = "CHOOSEMART • Choose Local, Support Local.",
-            modifier = Modifier.fillMaxWidth(),
-            fontSize = 10.sp,
-            color = Color.Gray,
-            textAlign = TextAlign.Center
+        MenuBeranda(
+            judul = "Mulai Belanja",
+            deskripsi = "Lihat dan pilih produk yang tersedia",
+            onClick = onMulaiBelanja
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        MenuBeranda(
+            judul = "Pesanan Saya",
+            deskripsi = "Lihat riwayat pesanan yang pernah dibuat",
+            onClick = onPesananSaya
+        )
+
+        MenuBeranda(
+            judul = "Lacak Pesanan",
+            deskripsi = "Periksa status pesanan menggunakan kode",
+            onClick = onLacakPesanan
+        )
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        OutlinedButton(
+            onClick = onLoginAdmin,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(14.dp)
+        ) {
+            Text(
+                "Login Administrator",
+                color = BerandaNavy,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+@Composable
+private fun MenuBeranda(
+    judul: String,
+    deskripsi: String,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp)
+        ) {
+            Text(
+                judul,
+                color = BerandaNavy,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                deskripsi,
+                color = Color.Gray,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
     }
 }

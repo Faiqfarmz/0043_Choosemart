@@ -3,6 +3,7 @@ package com.example.projectakhir
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
@@ -27,7 +28,8 @@ import com.example.projectakhir.ui.screens.KeranjangScreen
 import com.example.projectakhir.ui.screens.LoginAdminScreen
 import com.example.projectakhir.ui.screens.PesananScreen
 import com.example.projectakhir.ui.screens.LacakPesananScreen
-
+import com.example.projectakhir.ui.screens.PesananSayaScreen
+import com.example.projectakhir.ui.screens.KonfirmasiPesananScreen
 import com.example.projectakhir.ui.theme.ProjectAkhirTheme
 import com.example.projectakhir.viewmodel.KeranjangViewModel
 
@@ -50,13 +52,50 @@ class MainActivity : ComponentActivity() {
                     mutableStateOf<Produk?>(null)
                 }
 
+                var kodePesananTerakhir by remember {
+                    mutableStateOf("")
+                }
+
+                var totalPesananTerakhir by remember {
+                    mutableStateOf("")
+                }
+
+                var noHpPelanggan by remember {
+                    mutableStateOf("")
+                }
+
+                BackHandler(
+                    enabled = halamanAktif != "beranda"
+                ) {
+                    when (halamanAktif) {
+                        "katalog" -> halamanAktif = "beranda"
+                        "detail" -> halamanAktif = "katalog"
+                        "keranjang" -> halamanAktif = "katalog"
+                        "checkout" -> halamanAktif = "keranjang"
+                        "lacakPesanan" -> halamanAktif = "beranda"
+                        "pesananSaya" -> halamanAktif = "beranda"
+                        "checkoutBerhasil" -> halamanAktif = "beranda"
+                        "login" -> halamanAktif = "beranda"
+
+                        "dashboard" -> {
+                            AdminSession.clear()
+                            halamanAktif = "beranda"
+                        }
+
+                        "produk", "kategori", "pesanan" -> {
+                            halamanAktif = "dashboard"
+                        }
+
+                        else -> halamanAktif = "beranda"
+                    }
+                }
+
                 Scaffold(
                     modifier = Modifier.fillMaxSize()
                 ) { innerPadding ->
 
                     when (halamanAktif) {
 
-                        // BERANDA CHOOSEMART
                         "beranda" -> {
                             Box(
                                 modifier = Modifier
@@ -72,12 +111,14 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onLoginAdmin = {
                                         halamanAktif = "login"
+                                    },
+                                    onPesananSaya = {
+                                        halamanAktif = "pesananSaya"
                                     }
                                 )
                             }
                         }
 
-                        // KATALOG PRODUK
                         "katalog" -> {
                             KatalogScreen(
                                 modifier = Modifier.padding(innerPadding),
@@ -91,9 +132,10 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // DETAIL PRODUK
                         "detail" -> {
-                            produkDipilih?.let { produk ->
+                            val produk = produkDipilih
+
+                            if (produk != null) {
                                 DetailProdukScreen(
                                     produk = produk,
                                     onKembali = {
@@ -108,10 +150,11 @@ class MainActivity : ComponentActivity() {
                                         }
                                     }
                                 )
+                            } else {
+                                halamanAktif = "katalog"
                             }
                         }
 
-                        // KERANJANG
                         "keranjang" -> {
                             KeranjangScreen(
                                 modifier = Modifier.padding(innerPadding),
@@ -125,26 +168,75 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // CHECKOUT
                         "checkout" -> {
-                            CheckoutScreen(
-                                keranjangViewModel = keranjangViewModel,
-                                onBack = {
-                                    halamanAktif = "keranjang"
-                                }
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(innerPadding)
+                            ) {
+                                CheckoutScreen(
+                                    keranjangViewModel = keranjangViewModel,
+                                    onBack = {
+                                        halamanAktif = "keranjang"
+                                    },
+                                    onCheckoutBerhasil = {
+                                            kode,
+                                            nama,
+                                            hp,
+                                            alamat,
+                                            metode,
+                                            total ->
+
+                                        kodePesananTerakhir = kode
+                                        totalPesananTerakhir = total
+                                        noHpPelanggan = hp
+
+                                        halamanAktif = "checkoutBerhasil"
+                                    }
+                                )
+                            }
                         }
 
-                        // LACAK PESANAN
-                        "lacakPesanan" -> {
-                            LacakPesananScreen(
-                                onKembali = {
+                        "checkoutBerhasil" -> {
+                            KonfirmasiPesananScreen(
+                                kodePesanan = kodePesananTerakhir,
+                                totalHarga = totalPesananTerakhir,
+                                onPesananSaya = {
+                                    halamanAktif = "pesananSaya"
+                                },
+                                onBeranda = {
                                     halamanAktif = "beranda"
                                 }
                             )
                         }
 
-                        // LOGIN ADMIN
+                        "pesananSaya" -> {
+                            PesananSayaScreen(
+                                noHp = noHpPelanggan,
+                                onKembali = {
+                                    halamanAktif = "beranda"
+                                },
+                                onLacakPesanan = { _, hp ->
+                                    noHpPelanggan = hp
+                                    halamanAktif = "lacakPesanan"
+                                }
+                            )
+                        }
+
+                        "lacakPesanan" -> {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(innerPadding)
+                            ) {
+                                LacakPesananScreen(
+                                    onKembali = {
+                                        halamanAktif = "beranda"
+                                    }
+                                )
+                            }
+                        }
+
                         "login" -> {
                             LoginAdminScreen(
                                 modifier = Modifier.padding(innerPadding),
@@ -154,7 +246,6 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // DASHBOARD ADMIN
                         "dashboard" -> {
                             DashboardAdminScreen(
                                 modifier = Modifier.padding(innerPadding),
@@ -174,7 +265,6 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // KELOLA PRODUK
                         "produk" -> {
                             KelolaProdukScreen(
                                 modifier = Modifier.padding(innerPadding),
@@ -184,7 +274,6 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // KELOLA KATEGORI
                         "kategori" -> {
                             KelolaKategoriScreen(
                                 modifier = Modifier.padding(innerPadding),
@@ -194,7 +283,6 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // MANAJEMEN PESANAN ADMIN
                         "pesanan" -> {
                             PesananScreen(
                                 modifier = Modifier.padding(innerPadding),
